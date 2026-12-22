@@ -1,0 +1,14 @@
+# Homebrew on PATH (Apple Silicon)
+[ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# Minimalist prompt & smart directory jump
+eval "$(zoxide init zsh)"
+
+# Inline history autosuggestions & live command syntax highlighting
+source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# Pure minimalist prompt
+fpath+=("$(brew --prefix)/share/zsh/site-functions")
+autoload -U promptinit; promptinit
+prompt pure
