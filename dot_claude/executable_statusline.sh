@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code status line:  <tokens> (<pct>%) | <model> | <effort>
 #
-#   tokens  : no decimals; >=1000 shown as "40k". White < 140k, yellow 140k-150k, red >= 150k.
+#   tokens  : no decimals; >=1000 shown as "40k". White < 120k, yellow 120k-150k, red >= 150k.
 #   pct     : context-window usage, no decimals, always gray. Computed from tokens/size so the
 #             number and the % can never disagree.
 #   model   : white.
@@ -38,10 +38,10 @@ else
   tok_str="$tokens"
 fi
 
-# Token colour: white until 140k, yellow until 150k, then red.
+# Token colour: white until 120k, yellow until 150k, then red.
 if [ "$tokens" -ge 150000 ]; then
   tok_color="$RED"
-elif [ "$tokens" -ge 140000 ]; then
+elif [ "$tokens" -ge 120000 ]; then
   tok_color="$YELLOW"
 else
   tok_color="$WHITE"
