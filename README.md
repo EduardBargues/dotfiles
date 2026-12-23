@@ -29,6 +29,8 @@ macOS on Apple Silicon only.
 | `dot_zshrc` | Terminal setup: puts Homebrew on the PATH and loads zoxide (smarter `cd`), command autosuggestions, syntax highlighting, and the Pure prompt. |
 | `dot_claude/` | Claude Code user config: global instructions (`CLAUDE.md`), `settings.json`, a status line script, and a hook that warns when something new starts loading into every session. |
 | `run_onchange_before_install-packages.sh` | Installs Homebrew, then the command-line tools (`FORMULAE` list) and apps (`CASKS` list). chezmoi runs it on the first setup and again whenever the file changes. Already-installed items are skipped. |
+| `dot_config/git/config` | Points Git's `init.templateDir` at `~/.git-template`, so every `git clone` and `git init` installs a pre-commit hook. A repo without a `.pre-commit-config.yaml` commits as before. |
+| `run_onchange_after_install-git-template.sh` | Builds `~/.git-template` with `pre-commit init-templatedir` after the packages are installed, and turns on the commit checks in this repo. |
 | `README.md`, `CLAUDE.md` | Docs for humans and for AI agents. Listed in `.chezmoiignore`, so they are not copied to your home folder. |
 | `.pre-commit-config.yaml` | Runs [gitleaks](https://github.com/gitleaks/gitleaks) before each commit to block passwords or tokens from being committed. |
 
@@ -41,12 +43,6 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply EduardBargues/dotfiles
 ```
 
 This downloads chezmoi, clones this repo, installs Homebrew and every package and app, and writes the config files. It asks for your Mac password when Homebrew installs. It is safe to run again if it stops halfway.
-
-Then turn on the secret scan for commits:
-
-```sh
-cd "$(chezmoi source-path)" && pre-commit install
-```
 
 Things a script can't do for you:
 
@@ -98,4 +94,5 @@ chezmoi update   # git pull + chezmoi apply
 
 - The Claude Code status line needs `jq`, and the hook needs `python3`. Both ship with recent macOS versions.
 - The hook's baseline file (`~/.claude/hooks/context-guard.baseline.json`) belongs to each machine and is not tracked.
+- Clones made before the Git template existed have no pre-commit hook. Run `git init` inside one to add it; it overwrites nothing.
 - Never commit secrets. If gitleaks blocks a commit, remove the secret; don't skip the check.

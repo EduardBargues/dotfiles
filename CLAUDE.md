@@ -9,6 +9,8 @@ This repo is the chezmoi source directory (`chezmoi source-path`, usually `~/.lo
 | `dot_zshrc` | `~/.zshrc` |
 | `dot_claude/` | `~/.claude/` (global Claude Code config: `CLAUDE.md`, `settings.json`, statusline, hooks) |
 | `run_onchange_before_install-packages.sh` | Not a file in `$HOME`: a script chezmoi runs before applying files, again each time its content changes. Installs Homebrew, formulae (`FORMULAE`) and casks (`CASKS`). |
+| `dot_config/git/config` | `~/.config/git/config`: `init.templateDir = ~/.git-template`. Git also reads `~/.gitconfig` (unmanaged: credential helpers, identity), which wins on conflicts. |
+| `run_onchange_after_install-git-template.sh` | Not a file in `$HOME`: builds `~/.git-template` with `pre-commit init-templatedir`, so every clone and `git init` installs the pre-commit hook, and installs it in the source directory. The hook is generated, never tracked (it embeds the machine's pre-commit path). |
 | `README.md`, `CLAUDE.md` | Repo docs only; listed in `.chezmoiignore` so they are not copied to `$HOME`. |
 | `.pre-commit-config.yaml` | gitleaks secret scan. Dot-prefixed source files are ignored by chezmoi. |
 
