@@ -65,4 +65,38 @@ line="${tok_color}${tok_str}${RESET} ${GRAY}(${pct})${RESET} ${GRAY}|${RESET} ${
 if [ -n "$effort" ]; then
   line="${line} ${GRAY}|${RESET} ${eff_color}${effort}${RESET}"
 fi
+
+# Rate-limit usage: five-hour session and seven-day week. Number white below 75%, yellow from 75%;
+# the % sign is always gray. Shows "?" when the field is absent (e.g. no subscription data).
+# Args: used_percentage, resets_at (epoch seconds), unit ("min" or "h").
+usage_seg() {
+  local v="$1" reset="$2" unit="$3" num color rem resets_in=""
+  if [[ "$v" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+    num=$(printf '%.0f' "$v")
+    if [ "$num" -ge 90 ]; then color="$RED"; elif [ "$num" -ge 75 ]; then color="$YELLOW"; else color="$WHITE"; fi
+    if [[ "$reset" =~ ^[0-9]+$ ]]; then
+      rem=$(( reset - $(date +%s) ))
+      [ "$rem" -lt 0 ] && rem=0
+      if [ "$unit" = "min" ]; then
+        resets_in="$(( (rem + 59) / 60 ))min"
+      else
+        resets_in="$(( (rem + 3599) / 3600 ))h"
+      fi
+    else
+      resets_in="?"
+    fi
+    printf '%s%s%s%s%%%s %s(%s)%s' "$color" "$num" "$RESET" "$GRAY" "$RESET" "$GRAY" "$resets_in" "$RESET"
+  else
+    printf '%s?%%%s' "$GRAY" "$RESET"
+  fi
+}
+IFS=$'\t' read -r sess_pct sess_reset week_pct week_reset < <(
+  printf '%s' "$input" | jq -r '
+    [ (.rate_limits.five_hour.used_percentage // ""),
+      (.rate_limits.five_hour.resets_at // ""),
+      (.rate_limits.seven_day.used_percentage // ""),
+      (.rate_limits.seven_day.resets_at // "") ] | @tsv'
+)
+line="${line} ${GRAY}|${RESET} $(usage_seg "$sess_pct" "$sess_reset" min) ${GRAY}|${RESET} $(usage_seg "$week_pct" "$week_reset" h)"
+
 printf '%s' "$line"
